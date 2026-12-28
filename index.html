@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7fc">
+<meta name="format-detection" content="telephone=no">
+<title>클릭노트 · 모바일 UI</title>
+<style>
+:root{--ink:#1d1c31;--muted:#68697e;--purple:#6746de;--light:#f0ecff;--border:#e9e9f1;--bg:#f7f7fc;--safe:env(safe-area-inset-bottom,0px);--nav:calc(70px + var(--safe));font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans CJK KR","Malgun Gothic",sans-serif;letter-spacing:-.035em;color:var(--ink);background:#e8e8f1;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,h1,h2,h3,p,figure,fieldset{margin:0}
+body{max-width:480px;margin:auto;background:var(--bg);min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) 0 calc(var(--nav) + 24px)}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:none;padding:0;min-width:0}
+button,select{cursor:pointer;touch-action:manipulation}button{display:inline-flex;justify-content:center;align-items:center;gap:6px;font-weight:600;transition:background .15s,transform .15s}
+button:active{transform:scale(.974)}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #967cff;outline-offset:2px}
+svg{display:block;flex:none}svg.ic{width:22px;height:22px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}svg.sm{width:17px;height:17px}svg.xs{width:14px;height:14px}
+h1,h2,h3,.num,.bold,b,strong{font-weight:750}
+h1{font-size:22px;letter-spacing:-1.3px}h2{font-size:19px;letter-spacing:-.055em}h3{font-size:16px}
+.num{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.045em;line-height:1.1}
+.row,.apart,.title,.logo,.legend{display:flex;align-items:center}.apart{justify-content:space-between}.title,.logo,.row{gap:8px}
+.title>.ic,.accent{color:var(--purple)}
+small,.small{font-size:13px;color:var(--muted);line-height:1.6}.micro{font-size:12px;color:var(--muted)}
+header{height:70px;padding:0 21px}.logo{gap:8px}.guide{min-height:44px;font-size:13px;font-weight:550;color:#5f6076;gap:5px}
+main{padding:0 18px}section{animation:appear .22s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(4px)}}
+.card,.hero{border-radius:24px;margin-bottom:16px;position:relative}
+.card{padding:21px;background:#fff;box-shadow:0 3px 16px #23204a06,0 1px 2px #23204a03;border:1px solid #eeeef5}
+.hero{padding:19px 21px 18px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 105% 82%,#ccc5ff 0%,transparent 55%),linear-gradient(116deg,#eeeaff,#e5e0ff 55%,#d7d1ff);color:#292346}
+.hero .art{position:absolute;width:49%;max-width:203px;height:auto;top:0;right:0;z-index:-1}
+.hero h2{font-size:14px;color:#544b81;letter-spacing:-.04em}
+.hero .total{display:flex;align-items:baseline;gap:6px;margin:5px 0 10px;font-size:19px;font-weight:700;letter-spacing:-.055em}
+.total .num{font-size:40px;color:#362765}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;color:#6044b9;font-weight:650;font-size:12px;background:#ffffffad}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}
+.progress{height:7px;background:#ffffffad;border-radius:20px;margin:17px 0 8px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#8060ef,#6844e6);border-radius:inherit}
+.stock{color:#5a5278;font-size:12px;font-weight:500}.stock b{font-size:13px;color:#44347d}
+.calc .title{gap:7px}.calc button.micro{position:relative}.calc button.micro:after{position:absolute;inset:-12px -5px;content:""}.calc .apart{margin-bottom:18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fieldname{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:#54556c;margin:0 0 8px}
+.step{display:grid;place-items:center;background:#f0ecff;color:var(--purple);font:700 11px/1 Arial;width:17px;height:17px;border-radius:6px}
+.field{display:flex;align-items:center;justify-content:space-between;border-radius:14px;background:#f7f7fb;border:1px solid #ebebf3;height:52px;width:100%;padding:0 13px;gap:3px;overflow:hidden}
+.field .num{font-size:21px;max-width:65%;text-overflow:ellipsis;overflow:hidden}.field .unit{margin-right:auto;font-size:14px;color:#68677c;font-weight:500}
+.field .ic{color:#66667e}
+.result{text-align:center;margin:23px 0 15px;font-size:20px;font-weight:700;color:var(--purple)}
+.result .num{font-size:52px;vertical-align:-2px;margin-right:5px}
+.meter{margin:0 3px}
+.track{height:9px;border-radius:10px;background:#edecf5;position:relative;margin-bottom:9px}
+.bar{height:100%;background:linear-gradient(90deg,#af94ff,#6846e1);border-radius:10px}
+.marker{width:21px;height:21px;background:white;border:5px solid var(--purple);border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);box-shadow:0 2px 6px #43279838}
+.ticks{display:flex;justify-content:space-between;align-items:flex-start}.ticks i{width:1px;height:4px;background:#cbc9dc}.ticks i:nth-child(5n + 1){height:7px;background:#a9a6c0}
+.scale{font:500 12px/1.5 -apple-system,Arial,sans-serif;color:#707087;letter-spacing:0;margin-top:4px}
+.calc .scale{margin-bottom:0}
+.summary{text-wrap:balance;text-align:center;font-size:14px;line-height:1.6;margin-top:17px;color:#55556e;word-break:keep-all}.summary b{color:#563bc5}
+.primary,.soft{min-height:54px;width:100%;background:var(--purple);color:white;font-size:17px;font-weight:700;letter-spacing:-.04em;border-radius:16px;padding:10px;gap:7px}
+.primary{box-shadow:0 5px 13px #5331ca1a}.primary:active{background:#593acc}.soft{background:var(--light);color:var(--purple)}
+.note{display:flex;gap:7px;font-size:12px;color:#68687e;line-height:1.65;margin:17px 4px 0;word-break:keep-all}
+.note svg{margin-top:2px}.bio{font-size:13px;color:var(--muted);line-height:1.7;word-break:keep-all;margin:14px 0 0}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);display:flex;z-index:3;background:#fffefffa;border-top:1px solid #e9e8f2;height:var(--nav);padding:4px 6px calc(var(--safe) + 3px);backdrop-filter:blur(16px)}
+nav button{flex:1;flex-direction:column;gap:3px;font-size:11.5px;color:#78798e;font-weight:550}
+nav .ic{width:24px;height:24px}
+nav [aria-current]{color:var(--purple);font-weight:750}
+nav [aria-current] .ic{fill:#eee9ff;stroke-width:2}
+.pageTitle{margin:6px 2px 18px;min-height:40px}.pageTitle h2{font-size:25px}
+.btn{color:var(--purple);min-height:40px;font-size:14px}.circle{height:44px;width:44px;color:#55546b}.right{margin-right:-10px}
+.empty{text-align:center;padding:42px 4px}.empty .ic{width:36px;height:36px;color:#947af2;margin:0 auto 12px}
+.empty p{margin:5px auto 0;font-size:14px;color:var(--muted)}
+.cal{padding:15px 14px}.month{font-size:18px;margin-bottom:8px}
+.week,.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.week{color:#74748b;font-size:12px;padding:6px 0}
+.week span:first-child,.days button:nth-child(7n+1){color:#cd5166}
+.days button{min-height:53px;font-size:14px;font-weight:550;display:flex;flex-direction:column;gap:2px;border-radius:12px;position:relative}
+.days button[aria-pressed=true]{background:#eeeaff;color:#6142d2;font-weight:750}
+.days button[aria-current=date] span{background:var(--purple);color:#fff;border-radius:50%}
+.days button span{min-width:29px;height:29px;display:grid;place-items:center}
+.days button small{font-size:10px;display:flex;align-items:center;justify-content:center;gap:3px;height:13px;color:var(--purple);font-weight:700}
+.days .dot,.legend .dot{color:#14ad99}.due{border:1.5px dashed #9279ee;border-radius:50%}
+.legend{gap:13px;font-size:11px;color:#696a7e;justify-content:center;margin-top:13px;border-top:1px solid var(--border);padding-top:13px}
+.legend span{display:inline-flex;align-items:center;gap:4px}.legend i.due{width:13px;height:13px}
+.listitem>span{min-width:0}.listitem{display:flex;justify-content:space-between;width:100%;text-align:left;gap:10px;padding:15px 0}
+.listitem+.listitem{border-top:1px solid var(--border)}
+.listitem .small{display:block;font-weight:450;white-space:pre-line;overflow-wrap:anywhere}.listitem strong{font-size:16px}
+.faces{display:flex;justify-content:space-between;margin:14px -6px 21px;gap:2px}
+.faces button{flex:1;flex-direction:column;color:#69697c;font-size:12px;padding:8px 1px;border:1.5px solid transparent;border-radius:15px}
+.faces button[aria-pressed=true]{border-color:#9579fc;color:#5636cc;background:#f4f1ff}
+.faces svg{max-width:40px;width:86%}
+.textbox{border:1px solid #e2e2ed;background:#f9f9fc;border-radius:14px;width:100%;min-height:50px;padding:12px 13px;display:block;font-size:16px;resize:vertical;appearance:none;text-align:left}
+textarea.textbox{min-height:106px}textarea::placeholder,input::placeholder{font-size:14px;color:#808096}
+label.block{display:block;margin:17px 0 8px;font-size:14px;font-weight:650}label.block span{font-weight:450;color:var(--muted)}
+dialog{margin:auto auto 0;padding:0;border:none;border-radius:27px 27px 0 0;color:var(--ink);width:min(100%,480px);max-width:100%;max-height:94dvh;overscroll-behavior:contain}
+dialog[open]{animation:rise .22s ease-out}dialog::backdrop{background:#17152d66;backdrop-filter:blur(2px)}
+@keyframes rise{from{transform:translateY(35px);opacity:.5}}
+body:has(dialog[open]){overflow:hidden}
+.sheetTop{position:sticky;top:0;padding:14px 22px 7px;background:white;z-index:1}
+.sheetBody{padding:0 22px 19px}.sheetBody p{font-size:14px;line-height:1.75;word-break:keep-all;color:#595970;margin:8px 0 15px}
+.sheetBottom{background:#fff;position:sticky;bottom:0;padding:10px 22px calc(17px + var(--safe))}
+.counter{display:flex;align-items:center;justify-content:space-between;background:#f6f4ff;padding:8px;border-radius:16px}
+.counter button{color:var(--purple);background:#fff;border-radius:13px}.counter input{width:70px;text-align:center;font-size:24px;color:#5c39d0;font-weight:750;appearance:textfield}
+.counter input::-webkit-inner-spin-button{appearance:none}
+#toast{position:fixed;bottom:calc(var(--nav) + 12px);left:50%;transform:translateX(-50%);z-index:5;background:#2a283f;color:white;font-size:13px;border-radius:14px;padding:12px 16px;text-align:center;width:max-content;max-width:min(88vw,440px);box-shadow:0 4px 20px #19173915;pointer-events:none}
+#toast:empty{display:none}
+@media(max-height:800px){header{height:60px}.hero{padding-top:15px;padding-bottom:14px}.hero .art{width:45%}.progress{margin-top:13px}.calc{padding:17px 19px}.calc .apart{margin-bottom:12px}.calc .scale{margin-bottom:0}.result{margin:14px 0}.summary{margin-top:10px}.card,.hero{margin-bottom:13px}}
+@media(max-width:365px){main{padding:0 13px}.hero,.card{padding:16px}.cal{padding:10px}.summary{font-size:13px}.hero .art{top:6px}.field{padding:0 10px}.total .num{font-size:36px}.stock{font-size:11px}.sheetBody{padding:0 17px 18px}}
+
+@media(max-height:730px){
+ :root{--nav:calc(61px + var(--safe))}
+ header{height:53px}
+ .hero{padding:11px 17px 10px}
+ .hero .art{width:42%;max-width:137px;top:0;right:7px}
+ .hero .total{margin:2px 0 4px;font-size:17px}
+ .total .num{font-size:33px}
+ .progress{margin:10px 0 4px;height:6px}
+ .hero,.calc{margin-bottom:10px;border-radius:20px}
+ .calc{padding:13px 16px}
+ .calc .apart{margin-bottom:9px}
+ .calc .scale{margin-bottom:0}
+ .field{height:46px}
+ .fieldname{margin-bottom:5px}
+ .result{margin:10px 0 12px}
+ .result .num{font-size:43px}
+ .summary{margin-top:7px}
+ .primary{min-height:49px;border-radius:14px}
+ .sheetBody{padding-bottom:0}
+ .sheetBody p{font-size:13px}
+ label.block{margin-top:11px}
+ #memo{min-height:72px}
+ .days button{min-height:46px}
+}
+@media(max-height:610px){
+ .hero{padding-top:9px;padding-bottom:8px}
+ .hero .pill{position:absolute;top:9px;left:106px;padding:2px 6px;font-size:11px}
+ .hero .art{max-width:103px;top:-3px}
+ .hero .total{margin-top:5px}
+ .hero .progress{margin-top:6px}
+ .calc .result{margin-top:6px}
+ .summary{font-size:12px}
+}
+@media (min-width:415px) and (min-height:801px){.hero .art{max-width:182px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="apart">
+<div class="logo">
+<svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true"><rect x="5" y="3" width="27" height="29" rx="8" fill="#b49bff" transform="rotate(9 19 17)"/><rect x="1" y="2" width="27" height="30" rx="8" fill="#6746de"/><path d="m8 17 4.6 4.5 8.6-9" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 2v4M19 2v4" stroke="#6746de" stroke-width="3" stroke-linecap="round"/></svg>
+<h1>클릭노트</h1></div>
+<button class="guide" data-action="info" id="guide"></button>
+</header>
+<main id="main"></main>
+<nav aria-label="주요 메뉴" id="nav"></nav>
+<dialog aria-labelledby="sheetTitle" id="sheet"></dialog>
+<div id="toast" role="status"></div>
+<template id="art">
+<svg class="art" viewBox="0 0 190 159" aria-hidden="true">
+<defs>
+<linearGradient id="cap" x2="0" y2="1"><stop stop-color="#9e7afa"/><stop offset=".22" stop-color="#c9acff"/><stop offset=".55" stop-color="#9267fa"/><stop offset=".86" stop-color="#6842d8"/><stop offset="1" stop-color="#5334ae"/></linearGradient>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="#e4e6ff"/><stop offset=".24" stop-color="#fff"/><stop offset=".55" stop-color="#fafaff"/><stop offset=".87" stop-color="#d0cbed"/><stop offset="1" stop-color="#afa7d8"/></linearGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a599e1"/><stop offset=".28" stop-color="#f5f5ff"/><stop offset=".55" stop-color="#cec6ff"/><stop offset=".82" stop-color="#a6a1de"/><stop offset="1" stop-color="#8786c7"/></linearGradient>
+<linearGradient id="end" x2=".85" y2="1"><stop stop-color="#a482ff"/><stop offset="1" stop-color="#5c37cb"/></linearGradient>
+<filter id="shade" x="-50%" y="-100%" width="210%" height="350%"><feGaussianBlur stdDeviation="5"/></filter>
+<path id="shine" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10"/>
+</defs>
+<circle cx="151" cy="56" r="85" fill="#fff" opacity=".17"/>
+<circle cx="152" cy="55" r="64" fill="none" stroke="#fff" opacity=".38"/>
+<use href="#shine" x="65" y="39" fill="#fff"/><use href="#shine" transform="translate(162 96) scale(.89)" fill="#fff"/><use href="#shine" transform="translate(49 53) scale(.5)" fill="#a189f5"/>
+<circle cx="147" cy="114" r="2.8" fill="#9677f6" opacity=".56"/>
+<g transform="translate(100 75) rotate(-37)">
+<rect x="-69" y="-1" width="145" height="24" rx="12" fill="#5e45ae" opacity=".22" filter="url(#shade)"/>
+<rect x="-78" y="-14.5" width="68" height="29" rx="8" fill="url(#cap)"/>
+<path d="M-69-10H-34" stroke="#fff" stroke-width="2.4" opacity=".39" stroke-linecap="round"/>
+<rect x="-31" y="-13.5" width="42" height="27" fill="url(#glass)"/>
+<path d="M-28-7H6M-28 6H6" stroke="white" stroke-width="1" opacity=".78"/>
+<rect x="-27" y="-4.6" width="28" height="9.2" rx="2.5" fill="#fcfcff" opacity=".74"/>
+<path d="M-27 0H0" stroke="#a498d2" stroke-width="2"/>
+<rect x="-10" y="-5" width="5" height="10" rx="1" fill="#6a599b"/>
+<rect x="-35" y="-14.5" width="5" height="29" rx="1.5" fill="url(#cap)"/>
+<rect x="0" y="-15.5" width="61" height="31" rx="4" fill="url(#body)"/>
+<rect x="4" y="-15" width="5" height="30" fill="url(#cap)"/>
+<path d="M16-5H32M16 0H28M16 5H25" stroke="#b4afd6" stroke-width="1.7" stroke-linecap="round"/>
+<rect x="39" y="-6.5" width="15" height="13" rx="4" fill="#c3bde2"/><rect x="40" y="-5.2" width="13" height="11" rx="3" fill="#fafaff"/>
+<path d="M46.5-2V2" stroke="#7d70ab" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="60" y="-12.5" width="6" height="25" fill="url(#glass)"/>
+<rect x="64" y="-14.5" width="17" height="29" rx="4" fill="url(#cap)"/>
+<path d="M68-10V10M71-10V10M74-10V10" stroke="#5736a5" stroke-width="1.1" opacity=".44"/>
+<ellipse cx="80" cy="0" rx="3.3" ry="13.4" fill="url(#end)"/>
+</g></svg>
+</template>
+<script>
+// 모바일 화면 시안. 원문에 나온 값만 예시로 표시합니다.
+// 기존 앱을 연결할 때 아래 view의 표시값과 adapter를 원래 앱에서 전달하세요.
+const $=id=>document.getElementById(id);
+const icons={
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.7v.2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9.1a2.65 2.65 0 1 1 4.1 2.3c-1 .7-1.5 1-1.5 2.1M12 16.5v.1"/>',
+ calc:'<rect x="4" y="2.5" width="16" height="19" rx="3.5"/><path d="M8 7h8M8 11h.2m3.7 0h.2m3.7 0h.2M8 14.5h.2m3.7 0h.2m3.7 0h.2M8 18h.2m3.7 0h.2m3.7 0h.2"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',next:'<path d="m9 6 6 6-6 6"/>',prev:'<path d="m15 6-6 6 6 6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3.5"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.3M12 14h.3M16 14h.3M8 17.5h.3M12 17.5h.3"/>',
+ log:'<path d="M9 4H7a3 3 0 0 0-3 3v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a3 3 0 0 0-3-3h-2"/><rect x="9" y="2" width="6" height="5" rx="1.5"/><path d="M8 12h8M8 16h5"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8.5 10v.4m7-.4v.4M8.6 14.3q3.4 4 6.8 0"/>',
+ copy:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 5v9A1.5 1.5 0 0 0 4 15.5h1"/>',
+ reset:'<path d="M4 5v5h5M4.5 10a7.7 7.7 0 1 1 1 7"/>',
+ tick:'<path d="m5 12 4 4L19 6"/>'
+};
+const icon=(n,size='')=>'<svg class="ic '+size+'" viewBox="0 0 24 24" aria-hidden="true">'+icons[n]+'</svg>';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=date=>[date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-');
+const dateOf=d=>new Date(d+'T12:00:00');
+const today=()=>iso(new Date());
+const week='일월화수목금토';
+function stamp(key){const d=dateOf(key);return `${d.getMonth()+1}월 ${d.getDate()}일 (${week[d.getDay()]})`}
+const labels=['없음','적음','보통','많음','매우 많음'];
+const tabs=[['calc','계산기'],['cal','달력'],['log','기록'],['check','하루 체크']];
+const caution='클릭 수로 나눠 맞는 방법은 제조사(릴리)의 사용법이 아니라서 용량 오차나 오염 위험이 있어요. 시작하기 전에 처방한 의사와 용량을 꼭 상의하세요.';
+const original=Object.freeze({pen:'5',dose:'2.5',clicks:30,max:60,left:240,amount:20,total:20,status:'첫 투약 전',period:'개봉 후 30일 사용',message:'이 용량은 주 1회 맞으면 30일 안에 펜을 다 쓰지 못해요. 30일이 지나면 남은 약은 버려야 해요.'});
+let view={...original},tab='calc',day=today(),month=day.slice(0,7),timer;
+const draft={logs:{},days:{},next:''};
+// 시안에서는 화면 전환에 필요한 상태만 메모리에 보관하며 투약량을 계산하지 않습니다.
+const adapter=window.clickNoteUI||{
+ preview:true,
+ data:draft,
+ select(pen,dose){
+   return (pen===original.pen && dose===original.dose)?{...original}:{...original,pen,dose,clicks:null,left:null,amount:null,total:null,status:'—',period:'',message:''}
+ },
+ displayDose(clicks){return clicks===original.clicks && view.clicks===original.clicks?original.dose:null},
+ saveRecord(date,entry,old){if(old)delete draft.logs[old];draft.logs[date]=entry},
+ saveCheck(date,entry){draft.days[date]=entry}
+};
+const state=adapter.data;
+if(adapter.initial)view=adapter.initial;
+function toast(t){clearTimeout(timer);$('toast').textContent=t;timer=setTimeout(()=>$('toast').textContent='',2800)}
+function render(){
+ $('nav').innerHTML=tabs.map(([k,l])=>`<button data-action="tab" data-value="${k}" ${k===tab?'aria-current="page"':''}>${icon(k)}${l}</button>`).join('');
+ $('main').innerHTML='<section>'+({calc:calculator,cal:calendar,log:historyPage,check:daily})[tab]()+'</section>';
+}
+function go(k){tab=k;render();window.scrollTo(0,0)}
+function summaryButton(){return '<button class="primary" data-action="record">'+icon('plus')+'투약 기록하기</button>'}
+function calculator(){
+ const {pen,dose,clicks,max,left,amount,total,status,period,message}=view;
+ const percent=clicks==null?0:Math.max(0,Math.min(100,clicks/max*100));
+ const field=(id,num,name,val)=>`<div><div class="fieldname"><span class="step">${num}</span>${name}</div><button class="field" data-action="field" data-value="${id}" aria-label="${name} ${esc(val)}mg 변경"><span class="num">${esc(val)}</span><span class="unit">mg</span>${icon('down','sm')}</button></div>`;
+ return `<div class="hero">${$('art').innerHTML}
+ <h2>지금 쓰는 펜</h2>
+ <div class="total"><span class="num">${left??'—'}</span>클릭 남음</div>
+ <span class="pill"><i class="dot"></i>${esc(status)}</span>
+ <div class="progress"><i style="width:${total?Math.min(100,100*amount/total):0}%"></i></div>
+ <div class="apart stock"><span><b>${amount??'—'} mg</b> / 총 ${total??'—'} mg</span><span>${esc(period)}</span></div></div>
+ <div class="card calc"><div class="apart"><div class="title">${icon('calc')}<h2>클릭 계산기</h2></div>
+ ${adapter.preview?'<button class="micro row" data-action="reset">'+(clicks==null?icon('reset','sm')+'예시 복원':'예시 화면 '+icon('info','xs'))+'</button>':''}</div>
+ <div class="fields">${field('pen',1,'내가 산 펜',pen)}${field('dose',2,'이번에 맞을 용량',dose)}</div>
+ <div class="result" aria-live="polite"><span class="num">${clicks??'—'}</span>클릭</div>
+ <div class="meter" aria-hidden="true"><div class="track"><div class="bar" style="width:${percent}%"></div>${clicks==null?'':'<i class="marker" style="left:'+percent+'%"></i>'}</div>
+ <div class="ticks">${'<i></i>'.repeat(31)}</div><div class="apart scale"><span>0</span><span>${max} (펜 정량)</span></div></div>
+ <p class="summary">${clicks==null?'계산 결과는 기존 계산기 연결 후 표시돼요.':`<b>${esc(pen)}mg</b> 펜에서 <b>${esc(dose)}mg</b>을 맞으려면 <b>${clicks}클릭</b>이에요.`}</p></div>
+ ${summaryButton()}
+ ${message?'<div class="note">'+icon('info','sm')+'<span>'+esc(message)+'</span></div>':''}
+ <div class="note">${icon('help','sm')}<span>${caution}</span></div>`
+}
+function calendar(){
+ const [y,m]=month.split('-').map(Number),start=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate();
+ let grid='<span></span>'.repeat(start);
+ for(let n=1;n<=len;n++){
+ const key=month+'-'+pad(n),log=state.logs[key],s=state.days[key],has=s&&(s.appetite!=null||s.memo?.trim());
+ grid+=`<button data-action="day" data-value="${key}" aria-label="${stamp(key)}${log?' '+log.clicks+'클릭':''}${has?' 하루 체크':''}${state.next===key?' 다음 예정일':''}" aria-pressed="${key===day}" ${key===today()?'aria-current="date"':''}><span class="${state.next===key?'due':''}">${n}</span><small>${log?.clicks??''}${has?'<i class="dot"></i>':''}</small></button>`;
+ }
+ return `<div class="apart pageTitle"><h2>달력</h2><button class="btn" data-action="today">오늘</button></div>
+ <div class="card cal"><div class="apart month"><button class="circle" data-action="month" data-value="-1" aria-label="이전 달">${icon('prev')}</button><b>${y}년 ${m}월</b><button class="circle" data-action="month" data-value="1" aria-label="다음 달">${icon('next')}</button></div>
+ <div class="week">${[...week].map(d=>'<span>'+d+'</span>').join('')}</div><div class="days">${grid}</div>
+ <div class="legend"><span><b class="accent">숫자</b> 맞은 클릭 수</span><span><i class="dot"></i> 하루 체크</span><span><i class="due"></i> 다음 예정일</span></div></div>
+ <div class="card"><div class="apart"><h3>${stamp(day)}</h3><button class="btn" data-action="tab" data-value="check">하루 체크 ${icon('next','sm')}</button></div>
+ ${detail(day)}</div>${state.logs[day]||day>today()?'':summaryButton()}`
+}
+function detail(d){
+ const item=state.logs[d],s=state.days[d];
+ return (item?logRow(d,item,false):'<p class="bio">투약 기록 없음</p>')+(s&&(s.appetite!=null||s.memo)?'<p class="bio">'+[s.appetite!=null?'식욕 · '+labels[s.appetite]:'',esc(s.memo)].filter(Boolean).join('<br>')+'</p>':'')
+}
+function logRow(d,item,showDate=true){
+ const meta=[item.site,item.memo].filter(Boolean).map(esc).join(' · ');
+ return `<button class="listitem" data-action="edit" data-value="${d}"><span>${showDate?'<span class="small">'+d.slice(0,4)+'년 '+stamp(d)+'</span>':''}<strong>${esc(item.clicks)}클릭${item.dose!=null?' · '+esc(item.dose)+'mg':''}</strong><span class="small">${meta}</span></span>${icon('next','sm')}</button>`
+}
+function historyPage(){
+ const dates=Object.keys(state.logs).sort().reverse();
+ return `<div class="apart pageTitle"><h2>투약 기록</h2><button class="btn" data-action="copy">${icon('copy','sm')}전체 복사</button></div>
+ <div class="card">${dates.length?dates.map(d=>logRow(d,state.logs[d])).join(''):'<div class="empty">'+icon('log')+'<h3>아직 기록이 없어요.</h3><p>첫 투약을 저장해 보세요.</p></div>'}</div>
+ ${summaryButton()}<p class="bio">${adapter.preview?'화면 미리보기용 기록은 새로고침하면 사라져요.':'기록은 이 기기의 브라우저에만 저장돼요. 가끔 ‘전체 복사’로 메모장에 백업해 두세요.'}</p>`
+}
+function face(i){
+ const colors=['#d5cbff','#c5dfff','#ffe39d','#ffc698','#ffa9a8'];
+ const eyes=['M11 17l6 2m10 0 6-2','M12 19h5m10 0h5','M14 17v3m16-3v3','M11 20q3-6 6 0m10 0q3-6 6 0','M11 19l5-2-5-3m22 5-5-2 5-3'];
+ const mouth=['M17 30q5-6 10 0','M18 28h8','M17 27q5 4 10 0','M16 26q6 8 12 0','M15 25h14q-7 14-14 0Z'];
+ return `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="${colors[i]}"/><path d="${eyes[i]} ${mouth[i]}" fill="none" stroke="#493946" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+}
+function daily(){
+ const s=state.days[day]||{},item=state.logs[day];
+ return `<div class="apart pageTitle"><h2>하루 체크</h2><button class="btn" data-action="today">오늘</button></div>
+ <div class="card"><div class="apart"><button class="circle" data-action="shift" data-value="-1" aria-label="전날">${icon('prev')}</button><button data-action="tab" data-value="cal">${stamp(day)} ${icon('down','sm')}</button><button class="circle" data-action="shift" data-value="1" aria-label="다음 날">${icon('next')}</button></div>
+ ${item?logRow(day,item,false):'<div class="apart"><span class="small">투약 기록 없음</span>'+(day<=today()?'<button class="btn" data-action="record">'+icon('plus','sm')+'기록하기</button>':'')+'</div>'}</div>
+ <div class="card"><h3>식욕</h3><div class="faces">${labels.map((l,i)=>`<button data-action="appetite" data-value="${i}" aria-pressed="${s.appetite===i}">${face(i)}${l}</button>`).join('')}</div>
+ <label for="meal" class="block">먹은 것, 짧은 메모</label><textarea class="textbox" id="meal" placeholder="오늘 먹은 것과 느낀 점을 남겨보세요." rows="4">${esc(s.memo)}</textarea>
+ <div class="row micro" style="margin-top:10px">${icon('tick','sm')}<span id="saveState">${adapter.preview?'미리보기는 새로고침하면 초기화돼요.':'입력하면 바로 저장돼요.'}</span></div></div>`
+}
+function sheet(title,html,ok='확인',save=null){
+ const el=$('sheet');
+ el.innerHTML=`<form id="editForm"><div class="apart sheetTop"><h2 id="sheetTitle">${title}</h2><button type="button" data-action="close" class="circle right" aria-label="닫기">${icon('close')}</button></div>
+ <div class="sheetBody">${html}</div><div class="sheetBottom"><button class="primary" type="submit">${ok}</button></div></form>`;
+ $('editForm').onsubmit=e=>{e.preventDefault();if(save&&save()===false)return;el.close()};
+ el.showModal();el.scrollTop=0;
+}
+function info(){
+ sheet('사용 안내',`${adapter.preview?'<h3 class="accent">모바일 UI 미리보기</h3><p>첨부 문서의 예시를 보여드려요. 실제 용량과 잔여량은 계산하지 않아요. 입력한 내용은 새로고침하면 사라져요.</p>':''}
+ <h3>클릭 계산기</h3><p>${caution}</p><h3>지금 쓰는 펜</h3><p>${esc(view.message||original.message)}</p>
+ <h3>기록 보관</h3><p>${adapter.preview?'원본 안내 · ':''}기록은 이 기기의 브라우저에만 저장돼요. 가끔 ‘전체 복사’로 메모장에 백업해 두세요.</p>
+ <p>심한 복통이나 계속되는 구토가 있으면 바로 병원에 가세요.</p>`)
+}
+function selectField(key){
+ const title=key==='pen'?'내가 산 펜':'이번에 맞을 용량';
+ sheet(title,`<label for="mg" class="block">용량 (mg)</label><input id="mg" required inputmode="decimal" class="textbox" autocomplete="off" maxlength="8" value="${esc(view[key])}">${adapter.preview?'<p>입력 화면 미리보기예요. 다른 값을 입력하면 문서의 예시 결과가 숨겨져요.</p>':''}`,'적용하기',()=>{
+ const val=$('mg').value.trim().replace(',','.');
+ if(!/^\d+(\.\d+)?$/.test(val)||Number(val)<=0){$('mg').setCustomValidity('숫자를 입력해 주세요.');$('mg').reportValidity();return false}
+ view=adapter.select(key==='pen'?val:view.pen,key==='dose'?val:view.dose);
+ render()
+ });
+ $('mg').oninput=()=>$('mg').setCustomValidity('');$('mg').focus();$('mg').select()
+}
+function record(old){
+ const d=old||(['cal','check'].includes(tab)?day:today()),item=state.logs[d]||{};
+ sheet(old?'투약 기록 수정':'투약 기록하기',`
+ <label class="block" for="date">날짜</label><input id="date" type="date" class="textbox" value="${d}" max="${today()}" required>
+ <label class="block" for="count">맞은 클릭 수 <span>(최대 ${view.max})</span></label>
+ <div class="counter"><button type="button" class="circle" data-action="step" data-value="-1" aria-label="1클릭 줄이기">${icon('minus')}</button>
+ <div class="row"><input id="count" type="number" min="1" max="${view.max}" inputmode="numeric" step="1" required value="${item.clicks??view.clicks??''}"><b>클릭</b></div>
+ <button type="button" class="circle" data-action="step" data-value="1" aria-label="1클릭 늘리기">${icon('plus')}</button></div>
+ <div id="doseValue" class="accent bold" style="text-align:center;margin-top:6px"></div>
+ <label class="block" for="site">주사 부위 <span>(선택)</span></label><input class="textbox" id="site" placeholder="주사 부위를 입력하세요" value="${esc(item.site)}">
+ <label class="block" for="memo">메모 <span>(선택)</span></label><textarea id="memo" class="textbox" rows="2" placeholder="기억해 둘 내용을 남겨보세요.">${esc(item.memo)}</textarea>
+ ${adapter.preview?'<p>저장 흐름을 미리 볼 수 있어요. 새로고침하면 입력 내용이 사라지고 펜 잔여량은 예시로 유지돼요.</p>':''}`,'기록 저장하기',()=>{
+ const key=$('date').value;
+ if(state.logs[key]&&key!==old){$('date').setCustomValidity('이미 기록이 있어요. 기록 탭에서 수정해 주세요.');$('date').reportValidity();return false}
+ const clicks=Number($('count').value);
+ adapter.saveRecord(key,{clicks,dose:readDose(),site:$('site').value.trim(),memo:$('memo').value.trim()},old);
+ day=key;month=day.slice(0,7);go(tab==='calc'?'log':tab);toast(adapter.preview?'미리보기 기록에 반영했어요.':'기록을 저장했어요.')
+ });
+ function readDose(){const n=Number($('count').value);return item.clicks===n?item.dose:adapter.displayDose(n)}
+ $('date').oninput=()=>$('date').setCustomValidity('');
+ $('count').oninput=()=>{let v=readDose();$('doseValue').textContent=v!=null?'= '+v+'mg':'— mg'};
+ $('count').oninput()
+}
+async function copyAll(){
+ const keys=[...new Set([...Object.keys(state.logs),...Object.keys(state.days)])].sort();
+ const text=keys.map(k=>{
+ const l=state.logs[k],d=state.days[k];
+ return [k,l&&[l.clicks+'클릭',l.dose!=null?l.dose+'mg':'',l.site,l.memo].filter(Boolean).join(' · '),d?.appetite!=null?'식욕 '+labels[d.appetite]:'',d?.memo].filter(Boolean).join('\n')
+ }).join('\n\n');
+ if(!text){toast('복사할 기록이 없어요.');return}
+ const content=(adapter.preview?'[클릭노트 UI 미리보기]\n':'')+text;
+ try{await navigator.clipboard.writeText(content);toast('전체 기록을 복사했어요.')}
+ catch{sheet('전체 복사','<p>아래 기록을 선택해 복사해 주세요.</p><textarea class="textbox" readonly id="backup" aria-label="전체 기록">'+esc(content)+'</textarea>');$('backup').select()}
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-action]');if(!el)return;
+ const {action:a,value:v}=el.dataset;
+ switch(a){
+ case 'tab':go(v);break;
+ case 'info':info();break;
+ case 'reset':if(view.clicks==null){view={...original};render()}else info();break;
+ case 'field':selectField(v);break;
+ case 'record':record();break;
+ case 'edit':record(v);break;
+ case 'close':$('sheet').close();break;
+ case 'step':{const inp=$('count');if(+v>0)inp.stepUp();else inp.stepDown();inp.oninput();break}
+ case 'day':day=v;render();break;
+ case 'month':{let d=dateOf(month+'-01');d.setMonth(d.getMonth()+Number(v));day=iso(d);month=day.slice(0,7);render();break}
+ case 'today':day=today();month=day.slice(0,7);render();break;
+ case 'shift':{const d=dateOf(day);d.setDate(d.getDate()+Number(v));day=iso(d);month=day.slice(0,7);render();break}
+ case 'appetite':{
+ const before=state.days[day]||{};
+ const appetite=before.appetite===+v?null:+v;
+ adapter.saveCheck(day,{...before,appetite});
+ document.querySelectorAll('.faces button').forEach((b,i)=>b.setAttribute('aria-pressed',String(appetite===i)));break}
+ case 'copy':copyAll();break
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='meal')adapter.saveCheck(day,{...state.days[day],memo:e.target.value})
+});
+$('sheet').addEventListener('click',e=>{
+ if(e.target===$('sheet')&&e.clientY<$('sheet').getBoundingClientRect().top)$('sheet').close()
+});
+$('guide').innerHTML=icon('help','sm')+'사용 안내';
+render();
+</script>
+</body>
+</html>
